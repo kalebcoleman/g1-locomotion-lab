@@ -12,3 +12,6 @@ __pycache__/
 media-raw/
 **/results/raw/
 pilots/*/logs/
+
+# Archived run media: kept out of git (attach to a Release if needed)
+archive/media/
