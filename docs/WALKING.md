@@ -146,7 +146,8 @@ package metadata; the task, rewards, PPO and Newton manager files I compared are
 itself has no `.git` directory, so the rest of the tree is not independently confirmed).
 
 Set up Isaac Lab 3.0.0 by following its [installation guide](https://isaac-sim.github.io/IsaacLab/), clone this repository
-anywhere, and set two variables. All commands below run **from the Isaac Lab checkout** and reference this repository by absolute path:
+anywhere, and set the variables below. All commands run **from the Isaac Lab checkout** and reference this repository by absolute path.
+In this write-up, bare paths such as `scripts/`, `results/`, `configs/` and `media/` are relative to [`walking/`](../walking/):
 
 ```bash
 export OMNI_KIT_ACCEPT_EULA=YES
@@ -162,19 +163,19 @@ python scripts/reinforcement_learning/train.py --task Isaac-Velocity-Flat-G1 \
     --num_envs 1024 --max_iterations 1500 --seed 1 --viz kit physics=newton_mjwarp
 
 # 2. Evaluate a checkpoint (what produced the table; Lab 3 is headless by default, no --headless flag)
-python "$G1LAB/scripts/eval_g1.py" --task Isaac-Velocity-Flat-G1 \
+python "$G1LAB/walking/scripts/eval_g1.py" --task Isaac-Velocity-Flat-G1 \
     --checkpoint logs/rsl_rl/g1_flat/<run>/model_1499.pt --num_envs 256 --train_env_cfg \
     --push_vel 0.5 --push_interval 2.5 --out result.json physics=newton_mjwarp
 
 # 3. Or the whole ladder (output goes to $G1LAB/walking/results/raw/)
-"$G1LAB/scripts/eval_ladder.sh" logs/rsl_rl/g1_flat/<run> \
+"$G1LAB/walking/scripts/eval_ladder.sh" logs/rsl_rl/g1_flat/<run> \
     newton_mjwarp 0 50 100 200 350 500 700 1000 1499
 ```
 
 Notes: video capture needs `enable_cameras` and a Kit visualizer configuration, handled in `scripts/record_g1.py` and `scripts/record_prog.py`
-(wrappers, unverified: `scripts/record_angles.sh`, `scripts/record_progression.sh`;
+(wrappers, smoke-tested only, see below: `scripts/record_angles.sh`, `scripts/record_progression.sh`;
 `scripts/make_public_media.sh` and `scripts/make_figures.py` build everything in `media/`).
-The shell wrappers were rewritten (no absolute paths) and are unverified; the arguments they pass
+The shell wrappers were rewritten (no absolute paths) and only smoke-tested; the arguments they pass
 are the ones originally used (`--num_envs 16 --train_env_cfg` for the progression clips, `--num_envs 1 --train_env_cfg`
 for the single-robot clip), and the Python scripts they call are the originals.
 
@@ -223,15 +224,18 @@ Details and caveats: [`diagnostics/README.md`](../walking/diagnostics/README.md)
 
 ## Repository layout
 
-```
-README.md  LICENSE  NOTICE.md  THIRD_PARTY_LICENSES/ (upstream license texts)
-scripts/   eval_g1.py eval_ladder.sh record_g1.py record_prog.py record_angles.sh record_progression.sh
-           export_training_curves.py make_public_media.sh make_figures.py
-diagnostics/ GPU-physics check (script, trace summary, graph dump)
-results/   eval_summary.csv, 9 per-run JSON files, 1 rerun JSON, training_curves.csv, training_final_iteration.log
-configs/   resolved Isaac Lab / rsl_rl configuration of the training run
-media/     hero GIF, chart, architecture diagram, frame montage, one single-robot GIF
-recovery/  fall-recovery videos, contact sheets, plots and architecture (work in progress)
-docs/      this walking write-up
-```
+The walking project lives in [`walking/`](../walking/); this write-up is in `docs/`.
 
+```
+walking/
+  README.md  LICENSE  NOTICE.md  THIRD_PARTY_LICENSES/ (upstream license texts)
+  scripts/      eval_g1.py eval_ladder.sh record_g1.py record_prog.py record_angles.sh record_progression.sh
+                export_training_curves.py make_public_media.sh make_figures.py
+  diagnostics/  GPU-physics check (scripts, trace summary, graph dump)
+  results/      eval_summary.csv, 9 per-run JSON files, 1 rerun JSON, training_curves.csv, training_final_iteration.log
+  configs/      resolved Isaac Lab / rsl_rl configuration of the training run
+  media/        hero GIF, chart, architecture diagram, frame montage, one single-robot GIF
+checkpoints/    walking_newton_it1499.pt (the final walking policy)
+docs/           this walking write-up and the other project docs
+recovery/       the get-up project (see recovery/README.md)
+```
